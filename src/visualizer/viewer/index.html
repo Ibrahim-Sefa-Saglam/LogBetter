@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Viewer</title>
+    <link rel="stylesheet" href="/viewer.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      
+      <header class="header">
+        <h1>Viewer</h1>
+
+        <div class="header-actions">
+          <button id="introButton" class="secondary-button">
+            Introduction
+          </button>
+
+          <button id="addChannelButton" class="primary-button">
+            Add Channel
+          </button>
+        </div>
+      </header>
+      
+      <main class="layout">
+        <aside class="sidebar">
+          <details class="sidebar-section" open>
+            <summary>Channels</summary>
+            <div id="channelList" class="channel-list"></div>
+          </details>
+        </aside>
+
+        <section class="content">
+          <div class="content-header">
+            <div>
+              <h2 id="selectedChannelName">No Channel Selected</h2>
+              <p id="selectedChannelMeta">Waiting for state...</p>
+            </div>
+
+            <button id="addSerialLogButton" class="secondary-button">
+              Add SerialLog
+            </button>
+          </div>
+
+          <div class="logs-layout">
+            <details class="log-section distinct-panel" open>
+              <summary>Distinct Logs</summary>
+              <div id="distinctLogs" class="horizontal-log-list"></div>
+            </details>
+
+            <div class="right-log-column">
+              <details class="log-section serial-panel" open>
+                <summary>Serial Logs</summary>
+                <div id="serialLogs" class="horizontal-log-list"></div>
+              </details>
+
+              <details class="log-section blocked-panel" open>
+                <summary>Blocked Logs</summary>
+                <div id="blockedLogs" class="horizontal-log-list blocked-list"></div>
+              </details>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="introModal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <h2>Viewer Introduction</h2>
+
+          <button id="closeIntroButton" class="danger-button">
+            Close
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <section class="intro-section">
+            <h3>What is Viewer?</h3>
+            <p>
+              Viewer is a local log visualization tool. It receives LogMessage
+              objects from the Reciver module, classifies them, and displays them
+              in the browser.
+            </p>
+          </section>
+
+          <section class="intro-section">
+            <h3>How the System Works</h3>
+            <pre class="plain-code">External Program
+        ↓
+    HTTP / TCP Adapter
+        ↓
+    ReciverOperator
+        ↓
+    LogsManager
+        ↓
+    VisualizerOperator
+        ↓
+    Viewer Browser UI</pre>
+          </section>
+
+          <section class="intro-section">
+            <h3>LogMessage Format</h3>
+            <pre class="plain-code">{
+      "SenderTag": "PlayerController",
+      "LogTag": "PlayerPosition",
+      "LogID": 1,
+      "data": {
+        "channel": "Game",
+        "x": 10,
+        "y": 0,
+        "z": 5
+      }
+    }</pre>
+          </section>
+
+          <section class="intro-section">
+            <h3>Channels</h3>
+            <p>
+              A channel groups logs under a shared context. If a log contains
+              <code>data.channel</code>, Viewer tries to display it inside the
+              matching channel.
+            </p>
+
+            <p>
+              The <strong>Base Channel</strong> always displays every received log.
+            </p>
+          </section>
+
+          <section class="intro-section">
+            <h3>Distinct Logs</h3>
+            <p>
+              Distinct logs are normal logs. Every received distinct log creates a
+              new entry in the list.
+            </p>
+          </section>
+
+          <section class="intro-section">
+            <h3>Serial Logs</h3>
+            <p>
+              Serial logs are frequently updated values. They are identified by
+              their <code>LogTag</code>. Instead of creating many entries, Viewer
+              updates the existing entry with the newest value.
+            </p>
+          </section>
+
+          <section class="intro-section">
+            <h3>Blocked Logs</h3>
+            <p>
+              Blocking a serial log adds its <code>LogTag</code> to the blocked
+              list. Future serial logs with that signature will not be displayed in
+              that channel.
+            </p>
+          </section>
+
+          <section class="intro-section">
+            <h3>TypeScript Example Sender</h3>
+            <p>
+              This example sends a log to the HTTP adapter using Node.js.
+            </p>
+
+            <pre class="plain-code">import http from "http";
+
+    type LogMessage = {
+      SenderTag: string;
+      LogTag: string;
+      LogID: number;
+      data: Record&lt;string, unknown&gt;;
+    };
+
+    function sendLog(log: LogMessage): Promise&lt;string&gt; {
+      const body = JSON.stringify(log);
+
+      return new Promise((resolve, reject) =&gt; {
+        const request = http.request(
+          {
+            hostname: "127.0.0.1",
+            port: 8000,
+            path: "/log",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Content-Length": Buffer.byteLength(body),
+            },
+          },
+          (response) =&gt; {
+            let responseBody = "";
+
+            response.on("data", (chunk) =&gt; {
+              responseBody += chunk;
+            });
+
+            response.on("end", () =&gt; {
+              resolve(responseBody);
+            });
+          }
+        );
+
+        request.on("error", reject);
+
+        request.write(body);
+        request.end();
+      });
+    }
+
+    async function main(): Promise&lt;void&gt; {
+      const response = await sendLog({
+        SenderTag: "TypeScriptSender",
+        LogTag: "ExampleDistinctLog",
+        LogID: 1,
+        data: {
+          channel: "Game",
+          message: "Hello from TypeScript",
+        },
+      });
+
+      console.log(response);
+    }
+
+    main().catch(console.error);</pre>
+          </section>
+
+          <section class="intro-section">
+            <h3>Python Example Sender</h3>
+            <p>
+              This example sends a log to the HTTP adapter using Python.
+            </p>
+
+            <pre class="plain-code">import json
+    import urllib.request
+
+
+    def send_log(log_message: dict) -&gt; str:
+        body = json.dumps(log_message).encode("utf-8")
+
+        request = urllib.request.Request(
+            url="http://127.0.0.1:8000/log",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Content-Length": str(len(body)),
+            },
+        )
+
+        with urllib.request.urlopen(request) as response:
+            return response.read().decode("utf-8")
+
+
+    def main() -&gt; None:
+        response = send_log({
+            "SenderTag": "PythonSender",
+            "LogTag": "ExampleDistinctLog",
+            "LogID": 1,
+            "data": {
+                "channel": "Game",
+                "message": "Hello from Python",
+            },
+        })
+
+        print(response)
+
+
+    if __name__ == "__main__":
+        main()</pre>
+          </section>
+        </div>
+      </div>
+    </div>
+        
+  </body>
+</html>

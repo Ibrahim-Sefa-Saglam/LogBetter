@@ -1,29 +1,30 @@
 import { ReciverOperator } from "./reciver/ReciverOperator";
-import { VisualizorOperator } from "./visualizor/VisualizerOperator";
+import { VisualizerOperator } from "./visualizer/VisualizerOperator";
+import { VisualizerServer } from "./visualizer/VisualizerServer";
 
 function main(): void {
-  const reciverOpr = new ReciverOperator();
-  const visualizor = new VisualizorOperator();
+  const reciver = new ReciverOperator();
+  const visualizer = new VisualizerOperator();
+  const visualizerServer = new VisualizerServer(visualizer);
 
-  visualizor.addChannel("Game");
-  visualizor.addChannel("Network");
+  visualizer.addChannel("Game");
+  visualizer.addChannel("Network");
 
-  const gameChannel = visualizor
+  const gameChannel = visualizer
     .getChannels()
     .find((channel) => channel.name === "Game");
 
   if (gameChannel !== undefined) {
-    visualizor.addSerialLog(gameChannel.id, "PlayerPosition");
-    visualizor.addSerialLog(gameChannel.id, "FPS");
+    visualizer.addSerialLog(gameChannel.id, "PlayerPosition");
+    visualizer.addSerialLog(gameChannel.id, "FPS");
   }
 
-  reciverOpr.subscribeToLogs(visualizor.informLog.bind(visualizor));
+  reciver.subscribeToLogs(visualizer.informLog.bind(visualizer));
 
-  reciverOpr.startReciver(false);
+  visualizerServer.start();
+  reciver.startReciver(false);
 
-  setInterval(() => {
-    visualizor.printState();
-  }, 3000);
+  console.log("BASE started.");
 }
 
 main();

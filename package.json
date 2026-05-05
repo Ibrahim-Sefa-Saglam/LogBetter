@@ -6,6 +6,8 @@
   "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
   "test:reciver": "ts-node-dev --respawn --transpile-only src/test/testReciver.ts",
   "test:visualizer": "ts-node-dev --respawn --transpile-only src/test/testVisualizer.ts",
+  "test:server": "ts-node-dev --respawn --transpile-only src/test/testVisualizerServer.ts",
+  "test:full": "ts-node-dev --respawn --transpile-only src/test/testFullSystem.ts",
   "build": "tsc",
   "start": "node dist/main.js"
 },

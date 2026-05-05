@@ -1,6 +1,6 @@
 import { LogMessage } from "../reciver/LogMessage";
 import { ReciverOperator } from "../reciver/ReciverOperator";
-import { VisualizorOperator } from "../visualizor/VisualizerOperator";
+import { VisualizerOperator } from "../visualizer/VisualizerOperator";
 
 function sendFakeLog(reciver: ReciverOperator, log: LogMessage): void {
   reciver.logsManager.addLog(log);
@@ -8,7 +8,7 @@ function sendFakeLog(reciver: ReciverOperator, log: LogMessage): void {
 
 function main(): void {
   const reciver = new ReciverOperator();
-  const visualizer = new   VisualizorOperator ();
+  const visualizer = new   VisualizerOperator ();
 
   visualizer.addChannel("Game");
   visualizer.addChannel("Network");

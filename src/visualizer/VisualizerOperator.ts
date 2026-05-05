@@ -2,15 +2,16 @@ import { LogMessage } from "../reciver/LogMessage";
 import {
   DistinctLogEntry,
   SerialLogEntry,
-  VisualizorChannel,
-  VisualizorState,
+  VisualizerChannel,
+  VisualizerState,
 } from "./VisualizerTypes";
+import { SerializableVisualizerState } from "./VisualizerSerializableTypes";
 
-export class VisualizorOperator {
+export class VisualizerOperator {
   private readonly BASE_CHANNEL_ID = "base";
   private readonly BASE_CHANNEL_NAME = "Base Channel";
 
-  private state: VisualizorState;
+  private state: VisualizerState;
 
   constructor() {
     const baseChannel = this.createChannel(
@@ -133,20 +134,20 @@ export class VisualizorOperator {
     channel.serialLogs.delete(logTag);
   }
 
-  public getState(): VisualizorState {
+  public getState(): VisualizerState {
     return this.state;
   }
 
-  public getChannels(): VisualizorChannel[] {
+  public getChannels(): VisualizerChannel[] {
     return Array.from(this.state.channels.values());
   }
 
-  public getSelectedChannel(): VisualizorChannel | null {
+  public getSelectedChannel(): VisualizerChannel | null {
     return this.state.channels.get(this.state.selectedChannelId) ?? null;
   }
 
   public printState(): void {
-    console.log("\n========== VISUALIZOR STATE ==========");
+    console.log("\n========== Visualizer STATE ==========");
 
     for (const channel of this.state.channels.values()) {
       console.log(`\nChannel: ${channel.name}`);
@@ -158,7 +159,34 @@ export class VisualizorOperator {
     console.log("\n======================================");
   }
 
-  private createChannel(id: string, name: string): VisualizorChannel {
+  public getSerializableState(): SerializableVisualizerState {
+    return {
+      selectedChannelId: this.state.selectedChannelId,
+      channels: Array.from(this.state.channels.values()).map((channel) => {
+        return {
+          id: channel.id,
+          name: channel.name,
+          serialLogTags: [...channel.serialLogTags],
+          blockedSerialLogTags: [...channel.blockedSerialLogTags],
+          distinctLogs: channel.distinctLogs.map((entry) => {
+            return {
+              id: entry.id,
+              receivedAt: entry.receivedAt.toISOString(),
+              message: entry.message,
+            };
+          }),
+          serialLogs: Array.from(channel.serialLogs.values()).map((entry) => {
+            return {
+              logTag: entry.logTag,
+              lastUpdatedAt: entry.lastUpdatedAt.toISOString(),
+              message: entry.message,
+            };
+          }),
+        };
+      }),
+    };
+  }
+  private createChannel(id: string, name: string): VisualizerChannel {
     return {
       id,
       name,
@@ -170,7 +198,7 @@ export class VisualizorOperator {
   }
 
   private addLogToChannel(
-    channel: VisualizorChannel,
+    channel: VisualizerChannel,
     logMessage: LogMessage
   ): void {
     if (channel.blockedSerialLogTags.includes(logMessage.LogTag)) {
@@ -212,7 +240,7 @@ export class VisualizorOperator {
     return trimmedChannel;
   }
 
-  private getChannelByName(channelName: string): VisualizorChannel | null {
+  private getChannelByName(channelName: string): VisualizerChannel | null {
     for (const channel of this.state.channels.values()) {
       if (channel.name === channelName) {
         return channel;

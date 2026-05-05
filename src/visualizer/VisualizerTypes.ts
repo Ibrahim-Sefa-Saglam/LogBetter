@@ -12,7 +12,7 @@ export type SerialLogEntry = {
   message: LogMessage;
 };
 
-export type VisualizorChannel = {
+export type VisualizerChannel = {
   id: string;
   name: string;
 
@@ -23,7 +23,7 @@ export type VisualizorChannel = {
   serialLogs: Map<string, SerialLogEntry>;
 };
 
-export type VisualizorState = {
-  channels: Map<string, VisualizorChannel>;
+export type VisualizerState = {
+  channels: Map<string, VisualizerChannel>;
   selectedChannelId: string;
 };
