@@ -5,6 +5,7 @@
 "scripts": {
   "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
   "test:reciver": "ts-node-dev --respawn --transpile-only src/test/testReciver.ts",
+  "test:visualizer": "ts-node-dev --respawn --transpile-only src/test/testVisualizer.ts",
   "build": "tsc",
   "start": "node dist/main.js"
 },
