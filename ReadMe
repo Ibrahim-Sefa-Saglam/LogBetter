@@ -1,0 +1,101 @@
+# LogBetter
+
+LogBetter is a local log collection, routing, and visualization system designed for debugging distributed applications. It allows external programs to send structured log messages to a central system, which then classifies, stores, and visualizes them in a browser-based UI.
+
+---
+
+## 📦 Architecture Overview
+
+LogBetter is composed of multiple independent modules communicating over local network protocols.
+
+
+External Programs
+↓
+HTTP / TCP Adapters
+↓
+Receiver
+↓
+LogsManager
+↓
+Visualizer Server
+↓
+Viewer (Browser UI)
+
+
+---
+
+## 🧠 Core Components
+
+### 1. AdapterHTTP
+Receives log messages via HTTP requests.
+
+- Endpoint: `POST /log`
+- Optional test endpoint: `GET /test`
+- Converts incoming JSON into `LogMessage`
+- Forwards validated logs to `LogsManager`
+
+---
+
+### 2. AdapterPort (TCP)
+Receives logs via raw TCP connections.
+
+- Used for low-level or performance-critical logging
+- Feeds data into the same pipeline as HTTP
+
+---
+
+### 3. LogsManager
+Central storage and routing layer.
+
+Responsibilities:
+- Stores logs per channel
+- Classifies logs into:
+  - Distinct logs (event-based)
+  - Serial logs (state updates)
+  - Blocked logs (filtered tags)
+- Notifies visualizer on updates
+
+---
+
+### 4. Visualizer Server
+HTTP server exposing system state.
+
+- Endpoint: `/state`
+- Provides full snapshot of:
+  - channels
+  - logs
+  - blocked tags
+
+Used by the frontend UI to render live data.
+
+---
+
+### 5. Viewer (Frontend UI)
+
+A browser-based dashboard for viewing logs in real-time.
+
+Features:
+- Channel-based log grouping
+- Distinct log history
+- Serial log live updates
+- Blocked log management
+- Introduction modal explaining system flow
+
+---
+
+## 📡 LogMessage Format
+
+All logs follow a unified structure:
+
+```json
+{
+  "SenderTag": "PlayerController",
+  "LogTag": "PlayerPosition",
+  "LogID": 1,
+  "data": {
+    "channel": "Game",
+    "x": 10,
+    "y": 0,
+    "z": 5
+  }
+}
