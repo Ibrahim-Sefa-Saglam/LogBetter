@@ -54,6 +54,7 @@ introButton.addEventListener("click", () => {
 });
 
 closeIntroButton.addEventListener("click", () => {
+  
   introModal.classList.add("hidden");
 });
 
@@ -85,6 +86,9 @@ async function refreshState() {
 }
 
 function render() {
+
+  
+  
   renderChannels();
 
   const selectedChannel = getSelectedChannel();
@@ -245,33 +249,6 @@ function renderSerialLogs(channel) {
 
     serialLogsElement.appendChild(card);
   }
-  function renderBlockedLogs(channel) {
-  blockedLogsElement.innerHTML = "";
-
-  if (channel.blockedSerialLogTags.length === 0) {
-    blockedLogsElement.innerHTML =
-      `<div class="empty-message">No blocked logs.</div>`;
-    return;
-  }
-
-  for (const logTag of channel.blockedSerialLogTags) {
-    const card = document.createElement("div");
-    card.className = "blocked-log-card";
-
-    const title = document.createElement("div");
-    title.className = "blocked-log-title";
-    title.textContent = logTag;
-
-    const description = document.createElement("div");
-    description.className = "log-time";
-    description.textContent = "Blocked SerialLog signature";
-
-    card.appendChild(title);
-    card.appendChild(description);
-
-    blockedLogsElement.appendChild(card);
-  }
-}
 }
 
 function getSelectedChannel() {
@@ -317,6 +294,34 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function renderBlockedLogs(channel) {
+  blockedLogsElement.innerHTML = "";
+
+  if (channel.blockedSerialLogTags.length === 0) {
+    blockedLogsElement.innerHTML =
+      `<div class="empty-message">No blocked logs.</div>`;
+    return;
+  }
+
+  for (const logTag of channel.blockedSerialLogTags) {
+    const card = document.createElement("div");
+    card.className = "blocked-log-card";
+
+    const title = document.createElement("div");
+    title.className = "blocked-log-title";
+    title.textContent = logTag;
+
+    const description = document.createElement("div");
+    description.className = "log-time";
+    description.textContent = "Blocked SerialLog signature";
+
+    card.appendChild(title);
+    card.appendChild(description);
+
+    blockedLogsElement.appendChild(card);
+  }
 }
 
 refreshState();

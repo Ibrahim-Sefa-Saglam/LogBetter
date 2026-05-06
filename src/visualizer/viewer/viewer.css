@@ -321,9 +321,6 @@ pre {
   align-items: center;
 }
 
-.hidden {
-  display: none;
-}
 
 .modal-backdrop {
   position: fixed;
@@ -337,6 +334,12 @@ pre {
 
   padding: 24px;
 }
+
+.hidden {
+  display: none;
+}
+
+
 
 .modal-window {
   width: min(1100px, 96vw);
