@@ -45,7 +45,11 @@ export class AdapterHTTP implements AdapterInterface {
           await this.handlePost(request, response);
           return;
         }
-
+        if (request.method === "GET") {
+          await this.handleGet(request, response);
+          return;
+        }
+        
         this.sendResponse(response, 405, {
           status: "rejected",
           reason: "Method not allowed. Use POST /log.",
@@ -151,6 +155,66 @@ export class AdapterHTTP implements AdapterInterface {
     });
   }
 
+private async handleGet(
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  if (!request.url?.startsWith("/test")) {
+    this.sendResponse(response, 404, {
+      status: "rejected",
+      reason: "Use GET /test",
+    });
+    return;
+  }
+
+  const url = new URL(
+    request.url,
+    `http://${this.config.host}:${this.config.port}`
+  );
+
+  // 🔹 Optional query controls (from phone)
+  const channel = url.searchParams.get("channel") ?? "Mobile";
+  const tag = url.searchParams.get("tag") ?? "PhoneTest";
+
+  const payload: Record<string, unknown> = {
+    SenderTag: "HTTPTest",
+    LogTag: tag,
+    LogID: Date.now(),
+    data: {
+      channel,
+      message: "Triggered from phone",
+      device: request.socket.remoteAddress,
+      time: new Date().toISOString(),
+    },
+  };
+
+  const [success, result] = this.formatter.formatMessage(payload);
+
+  if (!success || !(result instanceof LogMessage)) {
+    this.sendResponse(response, 500, {
+      status: "rejected",
+      reason: "Formatting failed",
+    });
+    return;
+  }
+
+  const refusalReason = this.formatter.shouldRefuse(result);
+  if (refusalReason !== null) {
+    this.sendResponse(response, 403, {
+      status: "rejected",
+      reason: refusalReason,
+    });
+    return;
+  }
+
+  this.forwardLog(result);
+
+  this.sendResponse(response, 200, {
+    status: "accepted",
+    generated: true,
+    formattedLog: result.toDict(),
+  });
+}
   private readBody(request: IncomingMessage): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       const chunks: Buffer[] = [];

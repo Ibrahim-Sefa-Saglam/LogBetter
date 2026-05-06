@@ -21,7 +21,7 @@ function main(): void {
   }
 
   reciver.subscribeToLogs(visualizer.informLog.bind(visualizer));
-
+  
   visualizerServer.start();
   reciver.startReciver(false);
 
