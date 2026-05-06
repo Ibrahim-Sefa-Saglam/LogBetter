@@ -7,6 +7,7 @@ function main(): void {
   const visualizer = new VisualizerOperator();
   const visualizerServer = new VisualizerServer(visualizer);
 
+  
   visualizer.addChannel("Game");
   visualizer.addChannel("Network");
 
